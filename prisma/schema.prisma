@@ -1,11 +1,22 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
 model User {
-  id          String   @id @default(cuid())
+  id          String        @id @default(cuid())
   name        String
-  email       String   @unique
+  email       String        @unique
   password    String
-  createdAt   DateTime @default(now())
+  createdAt   DateTime      @default(now())
   teams       TeamMember[]
-  sprints     Sprint[] // optional if you want sprint creator
 }
 
 model Team {
@@ -21,8 +32,10 @@ model TeamMember {
   teamId    String
   role      String   // admin, member
 
-  user      User     @relation(fields: [userId], references: [id])
-  team      Team     @relation(fields: [teamId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, teamId])
 }
 
 model Sprint {
@@ -35,7 +48,7 @@ model Sprint {
   retroItems RetroItem[]
   insights   Insight[]
 
-  team       Team @relation(fields: [teamId], references: [id])
+  team       Team        @relation(fields: [teamId], references: [id], onDelete: Cascade)
 }
 
 model RetroItem {
@@ -43,8 +56,9 @@ model RetroItem {
   sprintId  String
   type      String   // 'went-well', 'to-improve', 'action-item'
   text      String
+  createdAt DateTime @default(now())
 
-  sprint    Sprint   @relation(fields: [sprintId], references: [id])
+  sprint    Sprint   @relation(fields: [sprintId], references: [id], onDelete: Cascade)
 }
 
 model Insight {
@@ -55,5 +69,5 @@ model Insight {
   suggestion String?
   createdAt  DateTime @default(now())
 
-  sprint     Sprint   @relation(fields: [sprintId], references: [id])
+  sprint     Sprint   @relation(fields: [sprintId], references: [id], onDelete: Cascade)
 }

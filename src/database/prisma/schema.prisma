@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String        @id @default(cuid())
+  name        String
+  email       String        @unique
+  password    String
+  createdAt   DateTime      @default(now())
+  teams       TeamMember[]
+  sprints     Sprint[]
+}
+
+model Team {
+  id        String        @id @default(cuid())
+  name      String
+  members   TeamMember[]
+  sprints   Sprint[]
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  userId    String
+  teamId    String
+  role      String   // admin, member
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, teamId])
+}
+
+model Sprint {
+  id         String      @id @default(cuid())
+  name       String
+  startDate  DateTime
+  endDate    DateTime
+  teamId     String
+
+  retroItems RetroItem[]
+  insights   Insight[]
+
+  team       Team        @relation(fields: [teamId], references: [id], onDelete: Cascade)
+}
+
+model RetroItem {
+  id        String   @id @default(cuid())
+  sprintId  String
+  type      String   // 'went-well', 'to-improve', 'action-item'
+  text      String
+  createdAt DateTime @default(now())
+
+  sprint    Sprint   @relation(fields: [sprintId], references: [id], onDelete: Cascade)
+}
+
+model Insight {
+  id         String   @id @default(cuid())
+  sprintId   String
+  category   String   // Communication, Planning, Tools etc.
+  summary    String
+  suggestion String?
+  createdAt  DateTime @default(now())
+
+  sprint     Sprint   @relation(fields: [sprintId], references: [id], onDelete: Cascade)
+}
