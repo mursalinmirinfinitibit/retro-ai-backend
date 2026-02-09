@@ -50,7 +50,7 @@ export class AnalyticsService {
         sprintId: insight.sprintId,
         category: insight.category,
         summary: insight.summary,
-        suggestion: insight.suggestion,
+        suggestion: insight.suggestion || undefined,
         createdAt: insight.createdAt,
       })),
       totalInsights: sprint.insights.length,

@@ -4,14 +4,14 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
-import { GraphbitClient } from './agent.client';
+import { OpenAIClient } from './openai.client';
 import { AnalyzeSprintDto, AnalyzeResponseDto } from './agent.dto';
 
 @Injectable()
 export class AgentService {
   constructor(
     private prisma: PrismaService,
-    private graphbitClient: GraphbitClient,
+    private openaiClient: OpenAIClient,
   ) {}
 
   async analyzeSprint(
@@ -67,8 +67,8 @@ ${sprint.retroItems
 
 Please provide insights categorized by themes such as Communication, Planning, Tools, Process, and Teamwork.`;
 
-    // Call Graphbit API
-    const response = await this.graphbitClient.generateInsights({
+    // Call OpenAI API
+    const response = await this.openaiClient.generateInsights({
       prompt,
       context,
     });
@@ -92,7 +92,7 @@ Please provide insights categorized by themes such as Communication, Planning, T
       insights: savedInsights.map((insight) => ({
         category: insight.category,
         summary: insight.summary,
-        suggestion: insight.suggestion,
+        suggestion: insight.suggestion || undefined,
       })),
     };
   }

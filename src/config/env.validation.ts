@@ -15,6 +15,7 @@ export const envValidationSchema = Joi.object({
   JWT_EXPIRES_IN: Joi.string().default('7d'),
 
   // Graphbit Configuration
-  GRAPHBIT_API_KEY: Joi.string().optional(),
-  GRAPHBIT_API_URL: Joi.string().optional(),
+  // OpenAI Configuration
+  OPEN_AI_API_KEY: Joi.string().optional(),
+  OPEN_AI_API_URL: Joi.string().optional(),
 });
